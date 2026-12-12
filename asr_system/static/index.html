@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>声笺 · 音频转写</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main>
+<header><h1>声笺</h1><span id="mode">连接工作台…</span></header>
+<form id="login" hidden><label>访问密钥 <input id="key" type="password" autocomplete="current-password" required></label><button>连接</button></form>
+<p id="notice" role="status" hidden></p>
+<div id="workspace" hidden>
+<div class="layout"><section>
+<form id="upload" class="panel"><h2>转写设置</h2>
+<label>模型 <select id="model"><option>0.6B</option><option>1.7B</option></select></label>
+<p id="availability" role="status" hidden></p>
+<label>音频语言 <select id="language"><option value="">自动检测</option><option value="Chinese">中文</option><option value="English">英语</option><option value="Japanese">日语</option><option value="Korean">韩语</option></select></label>
+<label>说话人 <select id="speaker"><option value="none">不区分</option><option value="diarization" disabled>区分说话人</option><option value="voiceprint" disabled>匹配已注册声纹</option></select></label>
+<label id="speakerCountLabel" hidden>说话人数，0 为自动识别<input type="number" id="speakerCount" value="0" min="0" max="32"></label>
+<label>领域上下文 <input id="context" maxlength="2000" placeholder="例如：产品周会，讨论发布安排"></label>
+<label>术语表 <textarea id="glossary" rows="2" placeholder="每行一项，例如：库伯内特斯=Kubernetes"></textarea></label>
+<details><summary>文件任务排程</summary>
+<label>计划开始时间，留空立即排队<input type="datetime-local" id="runAt"></label>
+<label>优先级<select id="priority"><option value="0">普通</option><option value="5">优先</option><option value="9">紧急</option></select></label>
+<small>使用浏览器本地时间，仅影响未开始的文件任务。已在执行的任务不会中断。</small></details>
+<label>上传音视频，可多选 <small id="uploadLimit"></small><input id="file" type="file" multiple accept=".wav,.mp3,.m4a,.flac,.ogg,.aac,.webm,.mp4,.opus" required></label>
+<div class="actions"><button id="submitFile">开始文件转写</button><button id="stopBatch" type="button" class="subtle" hidden>停止后续上传</button></div>
+<div id="batch" role="status"></div>
+</form>
+<section class="panel"><h2>实时录音</h2><p>使用上方模型、语言和术语设置。本地声纹可标注至少 2 秒的稳定片段。完整说话人分离请在录音后重新转写。单次暂停最长 15 分钟。</p>
+<label class="check"><input type="checkbox" id="liveAi" disabled>生成 AI 纠错建议</label>
+<div class="actions"><button id="start">开始录音</button><button id="pause" class="subtle" disabled>暂停</button><button id="stop" disabled>结束并保存</button><span id="liveState" role="status"></span><span id="timer"></span></div>
+<div id="liveLines" class="live" aria-label="稳定片段"></div><p id="partial" class="muted"></p>
+</section>
+<section class="panel" id="result" hidden><h2 id="title"></h2><p id="status" role="status"></p><audio id="audio" controls preload="none" hidden></audio>
+<div id="resultActions" class="actions"><button id="cancel" hidden>取消转写</button><button id="diarizeAgain" hidden>用上方设置再次转写</button><button id="delete" class="subtle">删除任务</button></div>
+<div id="finished" hidden>
+<details id="timeline"><summary>时间轴与说话人</summary>
+<label>播放速度 <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+<input type="search" id="findSegment" placeholder="查找原片段、字幕或说话人" aria-label="搜索片段"><div id="segments"></div>
+<div id="segmentEdit" hidden><label>片段文字<textarea id="segmentText" maxlength="25000" rows="3"></textarea></label>
+<label>显示名称<input id="segmentName" maxlength="100" placeholder="留空使用原标签"></label>
+<label><input type="checkbox" id="renameAll"> 同步修改同一说话人的名称</label>
+<div class="actions"><button id="applySegment">保存片段</button><button id="closeSegment" class="subtle">放弃片段编辑</button></div></div>
+</details>
+<label>校对全文 <textarea id="editor" rows="9" maxlength="500000"></textarea></label>
+<div id="editControls">
+<p class="muted">修改全文后不能直接导出字幕。需要保留时间轴时，请在上方逐段校对。</p>
+<label>本次校对术语表<textarea id="reviewGlossary" rows="2" placeholder="每行一项，原词=正确词"></textarea></label>
+<div class="actions"><button id="save">保存</button><button id="terms" class="subtle">术语预览</button><button id="llm" class="subtle">AI 纠错预览</button><button id="reset" class="subtle">放弃编辑</button></div>
+<details><summary>版本恢复</summary><select id="versions" aria-label="选择历史版本"></select><pre id="versionPreview"></pre><button id="restore">恢复选中版本</button></details>
+<details><summary>会议纪要与翻译</summary><p class="muted">本地摘录按关键词筛选原句。AI 会把正文发送至配置的文本模型，结果需人工核对。修改正文会清除已有结果。</p>
+<div class="actions"><button id="extract">本地摘录</button><button id="summary">AI 纪要</button></div>
+<pre id="notes"></pre><label>目标语言<select id="targetLanguage"></select></label><button id="translate">AI 翻译</button><pre id="translation"></pre>
+</details></div>
+<details><summary>原始转写</summary><pre id="original"></pre></details>
+<div class="actions" id="export"><button data-format="txt" class="subtle">TXT</button><button data-format="srt" class="subtle">SRT</button><button data-format="vtt" class="subtle">VTT</button><button data-format="docx" class="subtle">Word</button><button data-format="json" class="subtle">JSON</button>
+<button data-format="redacted" class="subtle" title="仅遮盖常见手机号、邮箱和 18 位身份证号，请人工复核">脱敏 TXT</button><button data-format="notes" class="subtle" hidden>纪要 TXT</button><button data-format="translation" class="subtle" hidden>译文 TXT</button></div></div>
+</section></section>
+<aside><section class="panel"><h2>转写历史</h2>
+<input id="search" type="search" placeholder="搜索文件名或正文" maxlength="200" aria-label="搜索历史">
+<label>任务状态<select id="filter"><option value="">全部状态</option></select></label>
+<div id="jobs"></div><div class="actions"><button id="prev" class="subtle" disabled>上一页</button><button id="next" class="subtle" disabled>下一页</button></div></section>
+<section class="panel" id="voices" hidden><h2>声纹库</h2><form id="enroll" hidden>
+<label>人员编号 <input id="voiceId" maxlength="100" required></label><label>显示名称 <input id="voiceName" maxlength="100" required></label><label>单人语音样本（2–20 秒）<input type="file" id="voiceFile" accept=".wav,.mp3,.m4a,.flac,.ogg" required></label><button>注册或更新声纹</button></form><div id="voiceList"></div></section></aside></div>
+</div></main><script src="/static/app.js" defer></script></body></html>

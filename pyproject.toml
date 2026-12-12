@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shengjian-asr"
+version = "0.1.0"
+description = "Self-hosted Qwen3-ASR transcription, speaker diarization and voiceprint matching"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+dynamic = ["dependencies"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+[project.urls]
+Repository = "https://github.com/niubg/shengjian-asr"
+Issues = "https://github.com/niubg/shengjian-asr/issues"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools]
+packages = ["asr_system"]
+
+[tool.setuptools.package-data]
+asr_system = ["static/*.html", "static/*.css", "static/*.js"]

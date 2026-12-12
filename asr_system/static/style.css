@@ -1,0 +1,39 @@
+:root { font: 15px/1.55 system-ui, sans-serif; color: #21362c; background: #f3f6ef; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1200px; padding: 24px; margin: auto; }
+header, .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header { justify-content: space-between; margin-bottom: 16px; }
+h1, h2, p { margin: 0 0 12px; }
+h1 { font-size: 28px; margin: 0; }
+h2 { font-size: 18px; overflow-wrap: anywhere; }
+.layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 18px; }
+.panel, #notice, #login { padding: 18px; border: 1px solid #d5e1d4; border-radius: 10px; background: white; margin-bottom: 14px; }
+#notice { background: #fff8e7; border-color: #e7d6ac; white-space: pre-wrap; }
+label { display: block; margin: 10px 0; }
+input, textarea, select, button { font: inherit; }
+input:not([type=checkbox]), textarea, select { width: 100%; border: 1px solid #cbd9c9; border-radius: 5px; padding: 7px; background: #fcfdfa; color: inherit; }
+textarea { resize: vertical; }
+button { border: 0; border-radius: 5px; background: #2b644b; color: white; padding: 7px 12px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+.subtle, #jobs button { background: #e8efe6; color: #234d37; }
+#jobs button { display: block; width: 100%; text-align: left; margin: 0 0 8px; overflow-wrap: anywhere; }
+#jobs button[aria-current=true] { outline: 2px solid #367752; }
+audio { width: 100%; margin-bottom: 10px; }
+summary { cursor: pointer; margin: 12px 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.live { max-height: 18rem; overflow: auto; margin-top: 12px; }
+.live p, .muted { white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted, small, #mode { color: #536d5e; }
+#segments, #batch, #versionPreview, #notes, #translation { max-height: 20rem; overflow: auto; margin: 10px 0; }
+#segments article { padding: 8px; border-bottom: 1px solid #e0eae3; white-space: pre-wrap; overflow-wrap: anywhere; }
+#segments article.active { background: #e4f3e7; }
+#segments button { padding: 3px 8px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+#batch p { margin: 5px 0; overflow-wrap: anywhere; }
+#batch button { padding: 3px 8px; }
+#segmentEdit { padding: 12px; background: #f1f6ef; border-radius: 8px; }
+#notice { position: sticky; top: 8px; z-index: 2; }
+details { border-top: 1px solid #e1e9e0; margin-top: 14px; }
+summary { font-weight: 600; color: #2b644b; }
+[hidden] { display: none !important; }
+@media (max-width: 750px) { .layout { grid-template-columns: 1fr; } main { padding: 12px; } }

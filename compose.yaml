@@ -1,0 +1,40 @@
+name: shengjian
+services:
+  asr:
+    build:
+      context: .
+      args:
+        RUNTIME: ${ASR_IMAGE_VARIANT:-cpu}
+    image: shengjian-asr:${ASR_IMAGE_VARIANT:-cpu}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 5m
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ASR_HOST: 0.0.0.0
+      ASR_PORT: 8000
+      ASR_ORIGIN: ${ASR_ORIGIN:-http://127.0.0.1:8000}
+      ASR_ACCESS_KEY: ${ASR_ACCESS_KEY:?Set ASR_ACCESS_KEY in .env}
+      ASR_DATA_DIR: /app/data
+      ASR_BACKEND: ${ASR_BACKEND:-local}
+      ASR_OFFLINE: ${ASR_OFFLINE:-1}
+    ports:
+      - "127.0.0.1:${ASR_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${ASR_MODEL_DIR:-./models}
+        target: /app/models
+        read_only: true
+      - recordings:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1536m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+volumes:
+  recordings:

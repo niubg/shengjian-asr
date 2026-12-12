@@ -1,0 +1,2 @@
+# Local pyannote 3.x uses the Annotation and use_auth_token APIs.
+pyannote.audio>=3.3,<4
