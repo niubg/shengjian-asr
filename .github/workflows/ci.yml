@@ -1,0 +1,46 @@
+name: Test and build
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip wheel --no-deps --wheel-dir dist .
+      - run: python -m unittest discover -s tests -v
+      - run: |
+          node --check asr_system/static/app.js
+          node --check asr_system/static/pcm.js
+          node --check examples/client.mjs
+          bash -n scripts/start.sh
+
+  containers:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        runtime: [remote, cpu]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python scripts/init_env.py
+      - run: docker compose config --quiet
+      - run: docker build --build-arg RUNTIME=${{ matrix.runtime }} -t shengjian:ci .
+      - run: docker run --rm shengjian:ci ffmpeg -version
+      - run: docker run --rm -e ASR_BACKEND=local -e ASR_OFFLINE=1 -v "$PWD/tests:/app/tests:ro" shengjian:ci python -B -m unittest discover -s tests -v
