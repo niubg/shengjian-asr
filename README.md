@@ -6,6 +6,8 @@
 
 [容器部署](#docker-compose-部署) · [系统接入](INTEGRATION.md) · [产品能力与验证记录](VERIFICATION.md) · [贡献指南](CONTRIBUTING.md) · [安全与隐私](SECURITY.md)
 
+计划部署多租户集群的团队可查阅[企业版迭代计划](docs/enterprise-roadmap.md)和[容量与故障演练方案](docs/enterprise-validation.md)。文档中的高可用、跨节点续传和并发指标均为规划目标，当前版本仍采用单机单工作空间部署。
+
 ## Docker Compose 部署
 
 推荐 Linux x86-64、Docker Engine 和 Compose 2.24 以上版本。构建时需要联网，准备好镜像和权重后可离线运行。建议为本地推理准备至少 8 GiB 内存及 15 GB 可用磁盘，1.7B 或长会议建议留出更多空间。
